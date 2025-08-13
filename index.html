@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ปกป้องทัชมาฮาล</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        .game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* หน้าแรก */
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiBO-6GAh8WGB6EEZC009_OlEYWU-wVl_QFoxBMQWafPoe5piMLy0SDlZqDtiJ9FrSq8uhhRAofUFtyeRuDkHSXDXTK3w3sPzBgwt09kx7PdnTrUjgzco79ZO-uul7KixdoZSp_78ZDl08/s1600/9638-o.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .start-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+
+        .game-title {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 0 0 20px #ff6b6b, 0 0 40px #ff6b6b;
+            margin-bottom: 2rem;
+            text-align: center;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #ff6b6b, 0 0 40px #ff6b6b; }
+            to { text-shadow: 0 0 30px #ff6b6b, 0 0 60px #ff6b6b, 0 0 80px #ff6b6b; }
+        }
+
+        .start-button {
+            padding: 1rem 3rem;
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        /* เกมหลัก */
+        .game-screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .back-button {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: 2px solid #ff6b6b;
+            font-size: clamp(0.8rem, 3vw, 1.2rem);
+            font-weight: bold;
+            color: #ff6b6b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 107, 107, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .timer {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: 2px solid #ffeb3b;
+            font-size: clamp(0.8rem, 3vw, 1.2rem);
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+
+        .health-bar {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: 2px solid #ff6b6b;
+        }
+
+        .health-text {
+            font-size: clamp(0.8rem, 3vw, 1.2rem);
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .score {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: 2px solid #4ecdc4;
+            font-size: clamp(0.8rem, 3vw, 1.2rem);
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        /* ทัชมาฮาล */
+        .house {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(120px, 20vw, 180px);
+            height: clamp(90px, 15vw, 135px);
+            background-image: url('https://2baht.com/wp-content/uploads/2019/06/Taj_Mahal_Sunset_Edit1.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 10px;
+            border: 4px solid #fff;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .house::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.1) 100%);
+            border-radius: 6px;
+        }
+
+        /* ผู้เล่น */
+        .player {
+            position: absolute;
+            top: calc(50% - 80px);
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(40px, 8vw, 60px);
+            height: clamp(40px, 8vw, 60px);
+            background-image: url('https://i.ytimg.com/vi/WOgoOoQJock/maxresdefault.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 50%;
+            border: 3px solid #45b7aa;
+            cursor: crosshair;
+            transition: all 0.1s ease;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.6);
+        }
+
+        /* ศัตรู */
+        .enemy {
+            position: absolute;
+            width: clamp(25px, 5vw, 35px);
+            height: clamp(25px, 5vw, 35px);
+            background-image: url('https://media.istockphoto.com/id/532751863/th/%E0%B8%A3%E0%B8%B9%E0%B8%9B%E0%B8%96%E0%B9%88%E0%B8%B2%E0%B8%A2/%E0%B8%9C%E0%B8%B9%E0%B9%89%E0%B8%81%E0%B9%88%E0%B8%AD%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A2.jpg?s=1024x1024&w=is&k=20&c=kazl-Ug8SO1m0VUXILqtczcHWX29LuxyLOpzNsAfDAI=');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 50%;
+            border: 2px solid #ff4757;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .enemy:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px #ff6b6b;
+        }
+
+        /* บอส */
+        .boss {
+            position: absolute;
+            width: clamp(60px, 12vw, 80px);
+            height: clamp(60px, 12vw, 80px);
+            background-image: url('https://ichef.bbci.co.uk/ace/ws/640/cpsprodpb/09ff/live/334726a0-4fc4-11ef-b2d2-cdb23d5d7c5b.jpg.webp');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 15px;
+            border: 4px solid #ff4757;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            animation: bossGlow 2s ease-in-out infinite alternate;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+            overflow: hidden;
+        }
+
+        .boss:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 0, 0, 1);
+        }
+
+        .boss::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(255, 0, 0, 0.2) 100%);
+            border-radius: 11px;
+        }
+
+        .boss-health-bar {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 3px;
+            border: 1px solid #fff;
+        }
+
+        .boss-health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ff6b6b);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes bossGlow {
+            from { box-shadow: 0 0 30px rgba(255, 0, 0, 0.8); }
+            to { box-shadow: 0 0 50px rgba(255, 0, 0, 1), 0 0 70px rgba(255, 0, 0, 0.6); }
+        }
+
+        /* กระสุน */
+        .bullet {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #ffeb3b;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffeb3b;
+        }
+
+        /* เอฟเฟกต์ระเบิด */
+        .explosion {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ff6b6b 0%, #ff8e8e 50%, transparent 100%);
+            border-radius: 50%;
+            animation: explode 0.5s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        /* หน้าจบเกม */
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-title {
+            font-size: clamp(2rem, 8vw, 3rem);
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .final-score {
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            color: #4ecdc4;
+            margin-bottom: 2rem;
+        }
+
+        .restart-button {
+            padding: 1rem 2rem;
+            font-size: clamp(0.9rem, 3vw, 1.2rem);
+            background: linear-gradient(45deg, #4ecdc4, #45b7aa);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-ui {
+                top: 0.5rem;
+                left: 0.5rem;
+                right: 0.5rem;
+            }
+            
+            .health-bar, .score {
+                padding: 0.3rem 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- หน้าแรก -->
+        <div class="start-screen" id="startScreen">
+            <h1 class="game-title">ปกป้องทัชมาฮาล</h1>
+            <button class="start-button" onclick="startGame()">เริ่มเกม</button>
+        </div>
+
+        <!-- หน้าเกม -->
+        <div class="game-screen" id="gameScreen">
+            <div class="game-ui">
+                <div class="health-bar">
+                    <div class="health-text">เลือดบ้าน: <span id="houseHealth">100</span></div>
+                </div>
+                <div class="timer">เวลา: <span id="timeLeft">2:00</span></div>
+                <div class="score">คะแนน: <span id="score">0</span></div>
+                <button class="back-button" onclick="goBackToStart()">กลับหน้าแรก</button>
+            </div>
+            
+            <div class="house" id="house"></div>
+            <div class="player" id="player"></div>
+        </div>
+
+        <!-- หน้าจบเกม -->
+        <div class="game-over" id="gameOver">
+            <h2 class="game-over-title">เกมจบแล้ว!</h2>
+            <div class="final-score">คะแนนสุดท้าย: <span id="finalScore">0</span></div>
+            <button class="restart-button" onclick="restartGame()">เล่นใหม่</button>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            isPlaying: false,
+            houseHealth: 100,
+            score: 0,
+            enemies: [],
+            bullets: [],
+            bosses: [],
+            enemySpawnRate: 2000,
+            lastEnemySpawn: 0,
+            bossSpawnRate: 15000,
+            lastBossSpawn: 0,
+            bossCount: 0,
+            gameTime: 120, // 2 นาที = 120 วินาที
+            gameStartTime: 0
+        };
+
+        let gameElements = {
+            startScreen: document.getElementById('startScreen'),
+            gameScreen: document.getElementById('gameScreen'),
+            gameOver: document.getElementById('gameOver'),
+            player: document.getElementById('player'),
+            house: document.getElementById('house'),
+            houseHealthDisplay: document.getElementById('houseHealth'),
+            scoreDisplay: document.getElementById('score'),
+            finalScore: document.getElementById('finalScore'),
+            timeDisplay: document.getElementById('timeLeft')
+        };
+
+        function startGame() {
+            gameElements.startScreen.style.display = 'none';
+            gameElements.gameScreen.style.display = 'block';
+            gameState.isPlaying = true;
+            gameState.houseHealth = 100;
+            gameState.score = 0;
+            gameState.enemies = [];
+            gameState.bullets = [];
+            gameState.bosses = [];
+            gameState.bossCount = 0;
+            gameState.gameTime = 120;
+            gameState.gameStartTime = Date.now();
+            gameState.lastBossSpawn = Date.now();
+            updateUI();
+            gameLoop();
+        }
+
+        function restartGame() {
+            gameElements.gameOver.style.display = 'none';
+            // ล้างศัตรู บอส และกระสุนทั้งหมด
+            document.querySelectorAll('.enemy, .boss, .bullet, .explosion').forEach(el => el.remove());
+            startGame();
+        }
+
+        function goBackToStart() {
+            gameState.isPlaying = false;
+            gameElements.gameScreen.style.display = 'none';
+            gameElements.gameOver.style.display = 'none';
+            gameElements.startScreen.style.display = 'flex';
+            // ล้างศัตรู บอส และกระสุนทั้งหมด
+            document.querySelectorAll('.enemy, .boss, .bullet, .explosion').forEach(el => el.remove());
+        }
+
+        function spawnBoss() {
+            const boss = document.createElement('div');
+            boss.className = 'boss';
+            
+            // สุ่มตำแหน่งเริ่มต้น (ขอบจอ)
+            const side = Math.floor(Math.random() * 4);
+            
+            switch(side) {
+                case 0: // บน
+                    boss.style.left = Math.random() * (window.innerWidth - 80) + 'px';
+                    boss.style.top = '0px';
+                    break;
+                case 1: // ขวา
+                    boss.style.left = (window.innerWidth - 80) + 'px';
+                    boss.style.top = Math.random() * (window.innerHeight - 80) + 'px';
+                    break;
+                case 2: // ล่าง
+                    boss.style.left = Math.random() * (window.innerWidth - 80) + 'px';
+                    boss.style.top = (window.innerHeight - 80) + 'px';
+                    break;
+                case 3: // ซ้าย
+                    boss.style.left = '0px';
+                    boss.style.top = Math.random() * (window.innerHeight - 80) + 'px';
+                    break;
+            }
+
+            // สร้างแถบเลือดบอส
+            const healthBar = document.createElement('div');
+            healthBar.className = 'boss-health-bar';
+            const healthFill = document.createElement('div');
+            healthFill.className = 'boss-health-fill';
+            healthFill.style.width = '100%';
+            healthBar.appendChild(healthFill);
+            boss.appendChild(healthBar);
+
+
+
+            gameElements.gameScreen.appendChild(boss);
+            
+            const bossData = {
+                element: boss,
+                x: parseFloat(boss.style.left),
+                y: parseFloat(boss.style.top),
+                health: 5,
+                maxHealth: 5,
+                healthBar: healthFill,
+                speed: 0.5,
+                damage: 25
+            };
+            
+            gameState.bosses.push(bossData);
+            gameState.bossCount++;
+        }
+
+        function updateUI() {
+            gameElements.houseHealthDisplay.textContent = gameState.houseHealth;
+            gameElements.scoreDisplay.textContent = gameState.score;
+            
+            // อัพเดทเวลา
+            const elapsedTime = Math.floor((Date.now() - gameState.gameStartTime) / 1000);
+            const remainingTime = Math.max(0, gameState.gameTime - elapsedTime);
+            const minutes = Math.floor(remainingTime / 60);
+            const seconds = remainingTime % 60;
+            gameElements.timeDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            // ตรวจสอบว่าหมดเวลาหรือไม่
+            if (remainingTime <= 0) {
+                endGame(true); // ส่งพารามิเตอร์ว่าชนะ
+            }
+        }
+
+        function spawnEnemy() {
+            const enemy = document.createElement('div');
+            enemy.className = 'enemy';
+            
+            // สุ่มตำแหน่งเริ่มต้น (ขอบจอ)
+            const side = Math.floor(Math.random() * 4);
+            const gameContainer = document.querySelector('.game-container');
+            
+            switch(side) {
+                case 0: // บน
+                    enemy.style.left = Math.random() * window.innerWidth + 'px';
+                    enemy.style.top = '0px';
+                    break;
+                case 1: // ขวา
+                    enemy.style.left = window.innerWidth + 'px';
+                    enemy.style.top = Math.random() * window.innerHeight + 'px';
+                    break;
+                case 2: // ล่าง
+                    enemy.style.left = Math.random() * window.innerWidth + 'px';
+                    enemy.style.top = window.innerHeight + 'px';
+                    break;
+                case 3: // ซ้าย
+                    enemy.style.left = '0px';
+                    enemy.style.top = Math.random() * window.innerHeight + 'px';
+                    break;
+            }
+
+
+
+            gameElements.gameScreen.appendChild(enemy);
+            gameState.enemies.push({
+                element: enemy,
+                x: parseFloat(enemy.style.left),
+                y: parseFloat(enemy.style.top),
+                health: 1
+            });
+        }
+
+        function shootAtTarget(targetElement) {
+            // สร้างกระสุน
+            const bullet = document.createElement('div');
+            bullet.className = 'bullet';
+            
+            const playerRect = gameElements.player.getBoundingClientRect();
+            const targetRect = targetElement.getBoundingClientRect();
+            
+            bullet.style.left = (playerRect.left + playerRect.width/2) + 'px';
+            bullet.style.top = (playerRect.top + playerRect.height/2) + 'px';
+            
+            gameElements.gameScreen.appendChild(bullet);
+            
+            // คำนวณทิศทาง
+            const dx = targetRect.left - playerRect.left;
+            const dy = targetRect.top - playerRect.top;
+            const distance = Math.sqrt(dx*dx + dy*dy);
+            
+            const bulletSpeed = 10;
+            const vx = (dx / distance) * bulletSpeed;
+            const vy = (dy / distance) * bulletSpeed;
+            
+            gameState.bullets.push({
+                element: bullet,
+                x: playerRect.left + playerRect.width/2,
+                y: playerRect.top + playerRect.height/2,
+                vx: vx,
+                vy: vy,
+                target: targetElement
+            });
+        }
+
+        // รักษาฟังก์ชันเก่าเพื่อความเข้ากันได้
+        function shootAtEnemy(enemyElement) {
+            shootAtTarget(enemyElement);
+        }
+
+        function moveEnemies() {
+            const houseRect = gameElements.house.getBoundingClientRect();
+            const houseX = houseRect.left + houseRect.width/2;
+            const houseY = houseRect.top + houseRect.height/2;
+
+            gameState.enemies.forEach((enemy, index) => {
+                const dx = houseX - enemy.x;
+                const dy = houseY - enemy.y;
+                const distance = Math.sqrt(dx*dx + dy*dy);
+                
+                if (distance < 50) {
+                    // ศัตรูถึงบ้านแล้ว
+                    gameState.houseHealth -= 10;
+                    createExplosion(enemy.x, enemy.y);
+                    enemy.element.remove();
+                    gameState.enemies.splice(index, 1);
+                    updateUI();
+                    
+                    if (gameState.houseHealth <= 0) {
+                        endGame(false);
+                    }
+                } else {
+                    // เคลื่อนที่ไปหาบ้าน
+                    const speed = 1;
+                    enemy.x += (dx / distance) * speed;
+                    enemy.y += (dy / distance) * speed;
+                    
+                    enemy.element.style.left = enemy.x + 'px';
+                    enemy.element.style.top = enemy.y + 'px';
+                }
+            });
+        }
+
+        function moveBosses() {
+            const houseRect = gameElements.house.getBoundingClientRect();
+            const houseX = houseRect.left + houseRect.width/2;
+            const houseY = houseRect.top + houseRect.height/2;
+
+            gameState.bosses.forEach((boss, index) => {
+                const dx = houseX - boss.x;
+                const dy = houseY - boss.y;
+                const distance = Math.sqrt(dx*dx + dy*dy);
+                
+                if (distance < 80) {
+                    // บอสถึงบ้านแล้ว
+                    gameState.houseHealth -= boss.damage;
+                    createExplosion(boss.x, boss.y);
+                    boss.element.remove();
+                    gameState.bosses.splice(index, 1);
+                    updateUI();
+                    
+                    if (gameState.houseHealth <= 0) {
+                        endGame(false);
+                    }
+                } else {
+                    // เคลื่อนที่ไปหาบ้าน
+                    boss.x += (dx / distance) * boss.speed;
+                    boss.y += (dy / distance) * boss.speed;
+                    
+                    boss.element.style.left = boss.x + 'px';
+                    boss.element.style.top = boss.y + 'px';
+                }
+            });
+        }
+
+        function moveBullets() {
+            gameState.bullets.forEach((bullet, bulletIndex) => {
+                bullet.x += bullet.vx;
+                bullet.y += bullet.vy;
+                
+                bullet.element.style.left = bullet.x + 'px';
+                bullet.element.style.top = bullet.y + 'px';
+                
+                // ตรวจสอบการชนกับศัตรูธรรมดา
+                gameState.enemies.forEach((enemy, enemyIndex) => {
+                    const dx = bullet.x - enemy.x;
+                    const dy = bullet.y - enemy.y;
+                    const distance = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if (distance < 20) {
+                        // กระสุนโดนศัตรู
+                        createExplosion(enemy.x, enemy.y);
+                        bullet.element.remove();
+                        enemy.element.remove();
+                        gameState.bullets.splice(bulletIndex, 1);
+                        gameState.enemies.splice(enemyIndex, 1);
+                        gameState.score += 10;
+                        updateUI();
+                    }
+                });
+
+                // ตรวจสอบการชนกับบอส
+                gameState.bosses.forEach((boss, bossIndex) => {
+                    const dx = bullet.x - boss.x;
+                    const dy = bullet.y - boss.y;
+                    const distance = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if (distance < 40) {
+                        // กระสุนโดนบอส
+                        createExplosion(bullet.x, bullet.y);
+                        bullet.element.remove();
+                        gameState.bullets.splice(bulletIndex, 1);
+                        
+                        // ลดเลือดบอส
+                        boss.health--;
+                        const healthPercent = (boss.health / boss.maxHealth) * 100;
+                        boss.healthBar.style.width = healthPercent + '%';
+                        
+                        if (boss.health <= 0) {
+                            // บอสตาย
+                            createExplosion(boss.x, boss.y);
+                            boss.element.remove();
+                            gameState.bosses.splice(bossIndex, 1);
+                            gameState.score += 50; // คะแนนมากกว่าศัตรูธรรมดา
+                        }
+                        updateUI();
+                    }
+                });
+                
+                // ลบกระสุนที่ออกนอกจอ
+                if (bullet.x < 0 || bullet.x > window.innerWidth || 
+                    bullet.y < 0 || bullet.y > window.innerHeight) {
+                    bullet.element.remove();
+                    gameState.bullets.splice(bulletIndex, 1);
+                }
+            });
+        }
+
+        function createExplosion(x, y) {
+            const explosion = document.createElement('div');
+            explosion.className = 'explosion';
+            explosion.style.left = x + 'px';
+            explosion.style.top = y + 'px';
+            gameElements.gameScreen.appendChild(explosion);
+            
+            setTimeout(() => {
+                explosion.remove();
+            }, 500);
+        }
+
+        function endGame(isWin = false) {
+            gameState.isPlaying = false;
+            gameElements.finalScore.textContent = gameState.score;
+            
+            // เปลี่ยนข้อความตามผลลัพธ์
+            const gameOverTitle = document.querySelector('.game-over-title');
+            if (isWin) {
+                gameOverTitle.textContent = 'คุณชนะแล้ว!';
+                gameOverTitle.style.color = '#4ecdc4';
+            } else {
+                gameOverTitle.textContent = 'เกมจบแล้ว!';
+                gameOverTitle.style.color = '#ff6b6b';
+            }
+            
+            gameElements.gameOver.style.display = 'flex';
+        }
+
+        function gameLoop() {
+            if (!gameState.isPlaying) return;
+            
+            const currentTime = Date.now();
+            
+            // สร้างศัตรูใหม่
+            if (currentTime - gameState.lastEnemySpawn > gameState.enemySpawnRate) {
+                spawnEnemy();
+                gameState.lastEnemySpawn = currentTime;
+                
+                // เพิ่มความยากขึ้นเรื่อยๆ
+                if (gameState.enemySpawnRate > 500) {
+                    gameState.enemySpawnRate -= 10;
+                }
+            }
+
+            // สร้างบอสใหม่
+            if (currentTime - gameState.lastBossSpawn > gameState.bossSpawnRate) {
+                spawnBoss();
+                gameState.lastBossSpawn = currentTime;
+                
+                // ลดเวลาสร้างบอสเมื่อเวลาผ่านไป
+                if (gameState.bossSpawnRate > 8000) {
+                    gameState.bossSpawnRate -= 500;
+                }
+            }
+            
+            moveEnemies();
+            moveBosses();
+            moveBullets();
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ยิงด้วยการคลิกหรือแตะ
+        gameElements.gameScreen.addEventListener('click', function(e) {
+            if (!gameState.isPlaying) return;
+            
+            const rect = gameElements.gameScreen.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            shootToPosition(x, y);
+        });
+
+        // รองรับการแตะบนมือถือ
+        gameElements.gameScreen.addEventListener('touchstart', function(e) {
+            if (!gameState.isPlaying) return;
+            
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = gameElements.gameScreen.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+            
+            shootToPosition(x, y);
+        });
+
+        function shootToPosition(targetX, targetY) {
+            // สร้างกระสุน
+            const bullet = document.createElement('div');
+            bullet.className = 'bullet';
+            
+            const playerRect = gameElements.player.getBoundingClientRect();
+            const gameRect = gameElements.gameScreen.getBoundingClientRect();
+            
+            const playerX = playerRect.left - gameRect.left + playerRect.width/2;
+            const playerY = playerRect.top - gameRect.top + playerRect.height/2;
+            
+            bullet.style.left = playerX + 'px';
+            bullet.style.top = playerY + 'px';
+            
+            gameElements.gameScreen.appendChild(bullet);
+            
+            // คำนวณทิศทาง
+            const dx = targetX - playerX;
+            const dy = targetY - playerY;
+            const distance = Math.sqrt(dx*dx + dy*dy);
+            
+            const bulletSpeed = 10;
+            const vx = (dx / distance) * bulletSpeed;
+            const vy = (dy / distance) * bulletSpeed;
+            
+            gameState.bullets.push({
+                element: bullet,
+                x: playerX,
+                y: playerY,
+                vx: vx,
+                vy: vy
+            });
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96e6ec75c4577337',t:'MTc1NTA3NDU5NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
